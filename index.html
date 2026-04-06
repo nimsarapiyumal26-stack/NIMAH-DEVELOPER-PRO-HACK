@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DERIV HACK BY NIMAH</title>
+    <style>
+        :root { --yellow: #ffcc00; --red: #ff0000; --bg: #000; --glass: rgba(20, 20, 0, 0.9); }
+        body, html { margin: 0; padding: 0; height: 100vh; background: var(--bg); color: #fff; font-family: 'Courier New', Courier, monospace; overflow: hidden; }
+        
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.2; }
+
+        .container { display: flex; flex-direction: column; height: 100vh; padding: 15px; box-sizing: border-box; }
+
+        /* Yellow Typing Header */
+        .header { text-align: center; border: 2px solid var(--yellow); background: var(--glass); border-radius: 12px; padding: 18px; box-shadow: 0 0 25px rgba(255, 204, 0, 0.4); margin-bottom: 15px; }
+        .print-text { font-size: 1.5rem; font-weight: 900; color: var(--yellow); text-shadow: 0 0 15px var(--yellow); white-space: nowrap; overflow: hidden; border-right: 3px solid var(--yellow); width: 0; animation: typing 2.5s steps(20, end) forwards, blink 0.8s infinite; margin: 0 auto; text-transform: uppercase; letter-spacing: 1px; }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink { 50% { border-color: transparent } }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+        .s-card { background: #0a0a00; border: 1px solid #330; padding: 12px; text-align: center; border-radius: 10px; border-bottom: 3px solid var(--yellow); }
+        .s-label { font-size: 0.6rem; color: #888; text-transform: uppercase; }
+        .s-val { display: block; font-size: 1.2rem; font-weight: bold; margin-top: 4px; }
+
+        /* Engine Display */
+        .engine-core { flex-grow: 1; border: 2px solid #220; border-radius: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, #1a1a00 0%, #000 100%); position: relative; box-shadow: inset 0 0 50px #000; }
+        #barrier-val { font-size: 8rem; font-weight: 900; color: #fff; text-shadow: 0 0 60px var(--yellow); z-index: 5; }
+        
+        /* Cooling Fan Animation */
+        .fan-wrap { position: absolute; width: 240px; height: 240px; border: 5px dashed var(--yellow); border-radius: 50%; opacity: 0; transition: 0.5s; display: flex; align-items: center; justify-content: center; }
+        .cooling .fan-wrap { opacity: 1; animation: rotate 0.2s linear infinite; }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+        .cooling #barrier-val { opacity: 0.1; color: var(--yellow); }
+
+        .terminal { height: 90px; background: #000; border-left: 4px solid var(--yellow); padding: 10px; font-size: 10px; overflow-y: auto; color: #aaa; margin: 12px 0; border-radius: 4px; }
+
+        /* Controls */
+        .controls { background: var(--glass); padding: 15px; border-radius: 20px; border: 1px solid #220; }
+        input, select { width: 100%; background: #000; border: 1px solid #330; color: #fff; padding: 14px; margin-bottom: 8px; border-radius: 10px; font-weight: bold; font-family: monospace; box-sizing: border-box; outline: none; }
+        input:focus { border-color: var(--yellow); }
+        
+        .btn-group { display: flex; gap: 10px; }
+        .btn-action { flex: 1; padding: 20px; border: none; font-weight: 900; font-size: 1.3rem; cursor: pointer; text-transform: uppercase; border-radius: 12px; transition: 0.3s; letter-spacing: 2px; }
+        #btn-hack { background: linear-gradient(to bottom, #ffcc00, #997a00); color: #000; box-shadow: 0 0 20px rgba(255, 204, 0, 0.4); }
+        #btn-stop { background: #1a1a1a; color: #fff; border: 1px solid #333; }
+        .btn-action:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="container">
+    <div class="header">
+        <div class="print-text">Deriv Hack By Nimah</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="s-card"><span class="s-label">PROFIT</span><span id="v-pft" class="s-val">$0.00</span></div>
+        <div class="s-card"><span class="s-label">WINS</span><span id="v-wns" class="s-val" style="color:#0f0">0</span></div>
+        <div class="s-card"><span class="s-label">LOSS</span><span id="v-lss" class="s-val" style="color:var(--yellow)">0</span></div>
+    </div>
+
+    <div class="engine-core" id="core-display">
+        <div class="fan-wrap">
+            <div style="width:85%; height:4px; background:var(--yellow); position:absolute;"></div>
+            <div style="width:85%; height:4px; background:var(--yellow); transform:rotate(90deg); position:absolute;"></div>
+        </div>
+        <div id="status-label" style="font-size: 0.7rem; color: #444; letter-spacing: 4px;">SYSTEM IDLE</div>
+        <div id="barrier-val">?</div>
+        <div id="mkt-label" style="font-size: 0.6rem; color: var(--yellow); margin-top: 10px;">AWAITING HACK...</div>
+    </div>
+
+    <div class="terminal" id="term-logs">> UPLINK READY. STANDBY FOR NIMAH CORE...</div>
+
+    <div class="controls">
+        <input type="password" id="api-tk" placeholder="ENTER YOUR API TOKEN">
+        <div style="display:flex; gap:8px;">
+            <input type="number" id="trade-stk" value="0.35" style="width:35%">
+            <select id="mkt-sel">
+                <option value="1HZ100V">VOLATILITY 100 (1S)</option>
+                <option value="1HZ75V">VOLATILITY 75 (1S)</option>
+                <option value="1HZ50V">VOLATILITY 50 (1S)</option>
+                <option value="1HZ25V">VOLATILITY 25 (1S)</option>
+                <option value="1HZ10V">VOLATILITY 10 (1S)</option>
+                <option value="R_100">VOLATILITY 100</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button class="btn-action" id="btn-hack" onclick="launch()">HACK</button>
+            <button class="btn-action" id="btn-stop" onclick="kill()">STOP</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const cv = document.getElementById('bg-canvas');
+    const cx = cv.getContext('2d');
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+    const dp = Array(Math.floor(cv.width/20)).fill(1);
+    function draw() {
+        cx.fillStyle = "rgba(0,0,0,0.1)"; cx.fillRect(0,0,cv.width,cv.height);
+        cx.fillStyle = "#220"; cx.font = "15px monospace";
+        dp.forEach((y, i) => {
+            cx.fillText(Math.floor(Math.random()*10), i*20, y*20);
+            if(y*20 > cv.height && Math.random() > 0.98) dp[i] = 0;
+            dp[i]++;
+        });
+    }
+    setInterval(draw, 50);
+
+    let ws, run = false, profit = 0, wins = 0, loss = 0, lastDigit = -1;
+
+    function addLog(m, c = "#aaa") {
+        const l = document.getElementById('term-logs');
+        l.innerHTML = `<div style="color:${c}">> ${m}</div>` + l.innerHTML;
+        l.scrollTop = 0;
+    }
+
+    function launch() {
+        const token = document.getElementById('api-tk').value;
+        if(!token) return alert("TOKEN ඇතුළත් කරන්න!");
+        run = true;
+        document.getElementById('btn-hack').innerText = "HACKING...";
+        document.getElementById('btn-hack').disabled = true;
+        ws = new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=1089');
+        ws.onopen = () => { ws.send(JSON.stringify({ authorize: token })); addLog("LINK SECURED", "#fff"); };
+        ws.onmessage = (e) => {
+            const data = JSON.parse(e.data);
+            if(data.msg_type === 'authorize') { addLog("NIMAH CORE AUTHORIZED."); trade(); }
+            if(data.msg_type === 'proposal_open_contract' && data.proposal_open_contract.is_sold) {
+                const p = parseFloat(data.proposal_open_contract.profit);
+                profit += p; p > 0 ? wins++ : loss++;
+                updateUI(p);
+                if(!run) return;
+                if(p < 0) {
+                    addLog("LOSS! COOLING 10S...", "var(--yellow)");
+                    document.getElementById('core-display').classList.add('cooling');
+                    document.getElementById('status-label').innerText = "SYSTEM COOLING...";
+                    setTimeout(() => { 
+                        document.getElementById('core-display').classList.remove('cooling');
+                        document.getElementById('status-label').innerText = "INJECTING...";
+                        trade(); 
+                    }, 10000);
+                } else {
+                    setTimeout(trade, 600);
+                }
+            }
+        };
+    }
+
+    function trade() {
+        if(!run || ws.readyState !== 1) return;
+        const m = document.getElementById('mkt-sel').value;
+        let b;
+        do { b = Math.floor(Math.random() * 10); } while (b === lastDigit);
+        lastDigit = b;
+        document.getElementById('barrier-val').innerText = b;
+        document.getElementById('mkt-label').innerText = `HACKING: ${m}`;
+        ws.send(JSON.stringify({
+            "buy": 1, "price": parseFloat(document.getElementById('trade-stk').value),
+            "parameters": {
+                "amount": parseFloat(document.getElementById('trade-stk').value),
+                "basis": "stake", "contract_type": "DIGITDIFF",
+                "currency": "USD", "duration": 1, "duration_unit": "t",
+                "symbol": m, "barrier": b.toString()
+            }
+        }));
+        addLog(`INJECTED BARRIER ${b}`);
+    }
+
+    function updateUI(p) {
+        document.getElementById('v-pft').innerText = `$${profit.toFixed(2)}`;
+        document.getElementById('v-wns').innerText = wins;
+        document.getElementById('v-lss').innerText = loss;
+        addLog(p > 0 ? `WIN! +$${p}` : `LOSS! -$${Math.abs(p)}`, p > 0 ? "#0f0" : "var(--yellow)");
+    }
+
+    function kill() {
+        run = false; if(ws) ws.close();
+        document.getElementById('core-display').classList.remove('cooling');
+        document.getElementById('btn-hack').disabled = false;
+        document.getElementById('btn-hack').innerText = "HACK";
+        document.getElementById('barrier-val').innerText = "OFF";
+        addLog("HACK TERMINATED.");
+    }
+</script>
+</body>
+                                                                 </html>
